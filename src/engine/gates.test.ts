@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { and, not, or } from "./gates";
+import { and, evaluateGate, not, or } from "./gates";
+import type { GateKind, Signal } from "./types";
 
 describe("not", () => {
   test("turns 0 into 1", () => {
@@ -52,5 +53,24 @@ describe("or", () => {
     expect(or(0, "X")).toBe("X");
     expect(or("X", 0)).toBe("X");
     expect(or("X", "X")).toBe("X");
+  });
+});
+
+describe("evaluateGate", () => {
+  // Outputs for inputs 00, 01, 10, 11, then 0X, 1X, XX.
+  const expected: Record<GateKind, Signal[]> = {
+    AND: [0, 0, 0, 1, 0, "X", "X"],
+    OR: [0, 1, 1, 1, "X", 1, "X"],
+    NAND: [1, 1, 1, 0, 1, "X", "X"],
+    NOR: [1, 0, 0, 0, "X", 0, "X"],
+    XOR: [0, 1, 1, 0, "X", "X", "X"],
+    XNOR: [1, 0, 0, 1, "X", "X", "X"],
+    NOT: [1, 1, 0, 0, 1, 0, "X"],
+  };
+  const inputs: [Signal, Signal][] = [
+    [0, 0], [0, 1], [1, 0], [1, 1], [0, "X"], [1, "X"], ["X", "X"],
+  ];
+  test.each(Object.entries(expected))("%s", (kind, outputs) => {
+    expect(inputs.map(([a, b]) => evaluateGate(kind as GateKind, a, b))).toEqual(outputs);
   });
 });
