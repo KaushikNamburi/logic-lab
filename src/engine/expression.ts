@@ -6,6 +6,18 @@ export type Literal = { name: string; primed: boolean };
 /** SOP is an OR of ANDed literals; POS is an AND of ORed literals. */
 export type Expression = { form: Form; terms: Literal[][] };
 
+/** The bit that puts a prime on a letter. It flips between the two forms. */
+function primedBit(form: Form): "0" | "1" {
+  return form === "SOP" ? "0" : "1";
+}
+
+/** Textbook order: plain letters before primed ones, then missing ones. */
+export function sortTerms(form: Form, implicants: readonly Implicant[]): Implicant[] {
+  const rank = (implicant: Implicant) =>
+    [...implicant].map((bit) => (bit === "-" ? 2 : bit === primedBit(form) ? 1 : 0)).join("");
+  return implicants.toSorted((a, b) => (rank(a) < rank(b) ? -1 : 1));
+}
+
 /**
  * Turns covering terms into an expression.
  *
@@ -18,17 +30,11 @@ export function toExpression(
   implicants: readonly Implicant[],
   names: readonly string[],
 ): Expression {
-  const primedBit = form === "SOP" ? "0" : "1";
-  // Textbook order: plain letters before primed ones, then missing ones.
-  const rank = (implicant: Implicant) =>
-    [...implicant].map((bit) => (bit === "-" ? 2 : bit === primedBit ? 1 : 0)).join("");
-  const terms = implicants
-    .toSorted((a, b) => (rank(a) < rank(b) ? -1 : 1))
-    .map((implicant) =>
-      names.flatMap((name, i) =>
-        implicant[i] === "-" ? [] : [{ name, primed: implicant[i] === primedBit }],
-      ),
-    );
+  const terms = sortTerms(form, implicants).map((implicant) =>
+    names.flatMap((name, i) =>
+      implicant[i] === "-" ? [] : [{ name, primed: implicant[i] === primedBit(form) }],
+    ),
+  );
   return { form, terms };
 }
 

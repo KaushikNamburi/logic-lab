@@ -1,7 +1,15 @@
 import { describe, expect, test } from "vitest";
 import { toExpression, toLatex, toText } from "./expression";
 import type { Expression, Form } from "./expression";
-import { combine, countLiterals, covers, findPrimeImplicants, minimize } from "./minimize";
+import {
+  combine,
+  countLiterals,
+  covers,
+  findEssentials,
+  findPrimeImplicants,
+  minimize,
+  petrick,
+} from "./minimize";
 import { fullAdder, xorCircuit } from "./testCircuits";
 import { rowToBits, truthTable } from "./truthTable";
 import type { Circuit } from "./types";
@@ -137,5 +145,27 @@ describe("writing expressions", () => {
   });
   test("LaTeX handles long names", () => {
     expect(toLatex(toExpression("SOP", ["10"], ["A", "C_in"]))).toBe("A \\cdot \\mathit{C\\_in}'");
+  });
+});
+
+test("findEssentials picks primes that are alone in covering a row", () => {
+  // Row 7 needs "11-" or "1-1"; only "1-1" covers row 5 and only "0-0" covers 0 and 2.
+  expect(findEssentials(["0-0", "11-", "1-1"], [0, 2, 5, 7])).toEqual(["0-0", "1-1"]);
+  expect(findEssentials(["00-", "0-1"], [1])).toEqual([]);
+});
+
+describe("petrick", () => {
+  const asSets = (covers: string[][]) => covers.map((cover) => cover.toSorted().join(" ")).sort();
+
+  test("prefers one prime that covers everything", () => {
+    expect(petrick([["1-1", "11-"], ["11-", "-10"]])).toEqual([["11-"]]);
+  });
+  test("breaks ties by using fewer literals", () => {
+    expect(petrick([["1--", "101"]])).toEqual([["1--"]]);
+  });
+  test("returns every cheapest cover", () => {
+    // A ring where each row has two choices, so taking every other prime works.
+    const ring = [["00-", "-00"], ["00-", "0-1"], ["0-1", "-11"], ["-11", "11-"], ["11-", "1-0"], ["1-0", "-00"]];
+    expect(asSets(petrick(ring))).toEqual(asSets([["00-", "-11", "1-0"], ["-00", "0-1", "11-"]]));
   });
 });

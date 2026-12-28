@@ -7,13 +7,14 @@ Concepts covered so far are in LEARNING.md.
 ## How we work
 - Teach new TypeScript and React ideas when they first appear, comparing them
   to Python. Keep it short and use our own code as the example.
-- **The user writes the core engine functions** (evaluation, truth table,
-  minimizer, K-map grouping). For each: explain the concept, give the signature
-  and failing tests, then wait. Give hints in stages, and show a full solution
-  only if asked.
-- Start with very small functions and increase the difficulty.
-- Claude writes the UI and setup, then walks the user through how it connects
-  to the engine.
+- **Claude writes all the code, including the engine** (the user changed this
+  after writing `not`, `and` and `or`). For critical points worth practising,
+  build the full working version first. At the end, blank those functions on a
+  separate `practice` branch for the user to redo. `main` always works.
+- For practice functions: explain the concept, give the signature and tests,
+  then wait. Give hints in stages, and show a full solution only if asked.
+- After building something, walk the user through how the UI connects to the
+  engine.
 - Before writing code, give a plan (files, data types, build order) and wait
   for approval.
 - Work in small steps: run tests, commit, say how to try it.
@@ -31,5 +32,14 @@ Static site with no backend or accounts, deployed to GitHub Pages.
 - Wires connect specific pins; signals are 0, 1 or X
 - Detect and report feedback loops for now
 - Truth tables limited to 12 inputs, with a clear message
+- Minimizing limited to 5 inputs: at 6, Petrick's method sometimes took over 10
+  seconds
 - Quine-McCluskey with Petrick's method, supporting don't-cares
 - Design for the "Later" list in SPEC.md, but don't build it yet
+
+## Notes
+- React Flow is version 13, which differs from most examples online: the change
+  handlers get a changeset (`changes.applyTo(nodes)`), and light or dark mode is
+  `forceColorMode`. Check `node_modules/@xyflow/react/dist/index.d.ts`.
+- Unknown props on `<ReactFlow>` are not type errors, so check the browser
+  console after adding one.

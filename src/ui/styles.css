@@ -1,31 +1,474 @@
+:root {
+  --ink: #1c2430;
+  --muted: #5b6675;
+  --line: #d8dee6;
+  --panel: #f6f8fa;
+  --accent: #2563eb;
+  --low: #64748b;
+  --high: #15803d;
+  --unknown: #c2410c;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #1c2430;
+  font: 14px/1.45 system-ui, sans-serif;
+  color: var(--ink);
 }
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Page layout */
 
 .app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
 }
 
-.app-header {
-  padding: 10px 16px;
-  border-bottom: 1px solid #d8dee6;
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
 }
 
-.app-header h1 {
-  margin: 0;
+.toolbar h1 {
   font-size: 18px;
+  margin-right: 12px;
 }
 
-/* React Flow fills its parent, so the parent needs a real height. */
-.canvas {
+.toolbar-gap {
+  flex: 1;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #fff7ed;
+  border-bottom: 1px solid #fed7aa;
+}
+
+.workspace {
+  display: flex;
   flex: 1;
   min-height: 0;
+}
+
+/* React Flow fills its parent, so the parent needs a real size. */
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.empty-hint {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(300px, 80%);
+  height: fit-content;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  overflow: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.palette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: grab;
+}
+
+.palette-terminal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: 13px;
+}
+
+/* Parts on the canvas */
+
+.gate-symbol {
+  display: block;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+}
+
+.gate-body {
+  fill: #fff;
+}
+
+.node {
+  position: relative;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.node-gate {
+  width: 70px;
+}
+
+.gate-name {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.node-terminal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 110px;
+  padding: 0 8px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+}
+
+.node.selected {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.node.in-loop {
+  outline: 2px dashed #dc2626;
+  outline-offset: 3px;
+}
+
+.name-field {
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+  font: 600 13px system-ui, sans-serif;
+  text-align: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.name-field:hover {
+  border-color: var(--line);
+}
+
+.value {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  font-weight: 700;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+}
+
+.value.signal-0 { background: var(--low); }
+.value.signal-1 { background: var(--high); }
+.value.signal-X { background: var(--unknown); }
+
+.react-flow .react-flow__controls-button {
+  padding: 4px;
+  border-radius: 0;
+}
+
+.react-flow .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 2px solid var(--ink);
+}
+
+.react-flow .react-flow__handle:hover {
+  background: var(--accent);
+}
+
+/* Wires differ in width and dashes too, not only in colour. */
+.react-flow .react-flow__edge .react-flow__edge-path { stroke-width: 2; }
+.react-flow .signal-0 .react-flow__edge-path { stroke: var(--low); }
+.react-flow .signal-1 .react-flow__edge-path { stroke: var(--high); stroke-width: 3.5; }
+.react-flow .signal-X .react-flow__edge-path { stroke: var(--unknown); stroke-dasharray: 5 4; }
+.react-flow .react-flow__edge.selected .react-flow__edge-path { stroke: var(--accent); }
+
+/* Analysis panel */
+
+.analysis {
+  width: 420px;
+  padding: 14px 16px 32px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+}
+
+.analysis section {
+  margin-top: 20px;
+}
+
+.analysis h2 {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.analysis h3 {
+  font-size: 14px;
+}
+
+.note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border-radius: 8px;
+}
+
+.note ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.switch [aria-pressed="true"] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+}
+
+.answers dt {
+  font-weight: 600;
+}
+
+.answers dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.table-scroll {
+  max-height: 420px;
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+.truth-table {
+  text-align: center;
+}
+
+.truth-table th,
+.truth-table td {
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.truth-table thead th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+}
+
+.truth-table .row-number {
+  color: var(--muted);
+}
+
+.output-column {
+  border-left: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.output-column.signal-1 { color: var(--high); }
+.output-column.signal-X { color: var(--unknown); }
+
+.truth-table .current td {
+  background: #fef9c3;
+}
+
+.kmap {
+  display: block;
+  max-width: 100%;
+}
+
+.kmap text {
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.kmap-names { font-weight: 700; }
+.kmap-code { font: 12px ui-monospace, monospace; }
+.kmap-value { font-size: 17px; font-weight: 600; }
+
+.kmap .kmap-row-number {
+  font-size: 9px;
+  text-anchor: end;
+  fill: var(--muted);
+}
+
+.kmap-cell {
+  fill: #fff;
+  stroke: #94a3b8;
+}
+
+.kmap-cell.current {
+  fill: #fef9c3;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-color {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.steps > li {
+  margin-bottom: 18px;
+}
+
+.steps p {
+  margin-top: 6px;
+}
+
+.rounds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.rounds caption {
+  font-weight: 600;
+}
+
+.rounds td {
+  padding: 1px 6px;
+}
+
+.rounds tbody + tbody {
+  border-top: 1px solid var(--line);
+}
+
+.pattern {
+  font-family: ui-monospace, monospace;
+}
+
+.prime-chart {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.prime-chart th,
+.prime-chart td {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+}
+
+.prime-chart .essential {
+  background: #ecfdf5;
+}
+
+.mark {
+  display: inline-block;
+  width: 20px;
+  line-height: 18px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+
+.mark.only {
+  border-color: var(--high);
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    flex-direction: column;
+  }
+
+  .palette {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .analysis {
+    width: auto;
+    height: 45%;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
 }

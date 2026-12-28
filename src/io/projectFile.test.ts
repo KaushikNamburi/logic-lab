@@ -5,7 +5,7 @@ import type { Project } from "./projectFile";
 
 const project: Project = {
   circuit: fullAdder,
-  layout: Object.fromEntries(fullAdder.components.map((c, i) => [c.id, { x: i * 40.5, y: -i }])),
+  layout: Object.fromEntries(fullAdder.components.map((c, i) => [c.id, { x: i * 40.5, y: 10 - i }])),
 };
 
 test("export then import gives an identical circuit", () => {
