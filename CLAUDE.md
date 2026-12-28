@@ -7,20 +7,17 @@ Concepts covered so far are in LEARNING.md.
 ## How we work
 - Teach new TypeScript and React ideas when they first appear, comparing them
   to Python. Keep it short and use our own code as the example.
-- **Claude writes all the code, including the engine** (the user changed this
-  after writing `not`, `and` and `or`). For critical points worth practising,
-  build the full working version first. At the end, blank those functions on a
-  separate `practice` branch for the user to redo. `main` always works.
+- **Claude writes all the code, including the engine.** For critical points worth
+  practising, build the full working version first. At the end, blank those
+  functions on a separate `practice` branch to redo by hand. `main` always works.
 - For practice functions: explain the concept, give the signature and tests,
   then wait. Give hints in stages, and show a full solution only if asked.
-- After building something, walk the user through how the UI connects to the
-  engine.
+- After building something, explain how the UI connects to the engine.
 - Before writing code, give a plan (files, data types, build order) and wait
   for approval.
 - Work in small steps: run tests, commit, say how to try it.
 - Ask when unclear. Don't add unrequested features.
-- Keep LEARNING.md up to date with concepts covered, in the user's words where
-  possible.
+- Keep LEARNING.md up to date with the concepts covered.
 
 ## Stack
 React, TypeScript (strict), Vite, React Flow, Zustand, KaTeX, Vitest.
