@@ -1,18 +1,22 @@
 import { COMPONENT_KINDS, EMPTY_CIRCUIT, addComponent, canConnect, labelProblem, pinKey } from "../engine/circuit";
 import type { Circuit, ComponentKind, PinRef } from "../engine/types";
+import type { Point } from "../wiring/wirePath";
 
 /** Where each component sits on the canvas, by component id. */
-export type Layout = Readonly<Record<string, { x: number; y: number }>>;
+export type Layout = Readonly<Record<string, Point>>;
 
-export type Project = { circuit: Circuit; layout: Layout };
+/** The corners of each wire, by wire id, from its output pin to its input pin. */
+export type Corners = Readonly<Record<string, readonly Point[]>>;
 
-/** The saved format. `version` lets later releases recognise older files. */
-type ProjectFile = { version: 1 } & Project;
+export type Project = { circuit: Circuit; layout: Layout; corners: Corners };
+
+/** The saved format. Version 1 had no corners, and still opens. */
+type ProjectFile = { version: 2 } & Project;
 
 export type ParseResult = { ok: true; project: Project } | { ok: false; error: string };
 
-export function serializeProject({ circuit, layout }: Project): string {
-  const file: ProjectFile = { version: 1, circuit, layout };
+export function serializeProject({ circuit, layout, corners }: Project): string {
+  const file: ProjectFile = { version: 2, circuit, layout, corners };
   return JSON.stringify(file, null, 2);
 }
 
@@ -50,6 +54,12 @@ function asPin(value: unknown, what: string): PinRef {
   return { componentId, pin };
 }
 
+function asPoint(value: unknown, what: string): Point {
+  const { x, y } = asObject(value, what);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) throw new BadFile(`${what} isn't a number.`);
+  return { x: x as number, y: y as number };
+}
+
 function asKind(value: unknown): ComponentKind {
   const kind = COMPONENT_KINDS.find((known) => known === value);
   if (!kind) throw new BadFile(`Unknown component type: ${String(value)}.`);
@@ -64,11 +74,13 @@ function readProject(text: string): Project {
     throw new BadFile("It isn't valid JSON.");
   }
   const file = asObject(json, "The project");
-  if (file.version !== 1) throw new BadFile("It isn't a Logic Lab file, or it's from a newer version.");
+  if (file.version !== 1 && file.version !== 2) throw new BadFile("It isn't a Logic Lab file, or it's from a newer version.");
 
   const circuitJson = asObject(file.circuit, "The circuit");
   const layoutJson = asObject(file.layout, "The layout");
-  const layout: Record<string, { x: number; y: number }> = {};
+  const cornersJson = file.version === 1 ? {} : asObject(file.corners, "The list of wire corners");
+  const layout: Record<string, Point> = {};
+  const corners: Record<string, Point[]> = {};
   const usedIds = new Set<string>();
   let circuit = EMPTY_CIRCUIT;
 
@@ -86,9 +98,7 @@ function readProject(text: string): Project {
     }
     circuit = addComponent(circuit, { id, kind, label });
 
-    const { x, y } = asObject(layoutJson[id], `The position of ${id}`);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new BadFile(`The position of ${id} isn't a number.`);
-    layout[id] = { x: x as number, y: y as number };
+    layout[id] = asPoint(layoutJson[id], `The position of ${id}`);
   }
 
   const usedPins = new Set<string>();
@@ -100,9 +110,14 @@ function readProject(text: string): Project {
     if (!canConnect(circuit, from, to)) throw new BadFile(`Wire ${id} doesn't join an output to an input.`);
     if (usedPins.has(pinKey(to))) throw new BadFile(`Two wires go to the same pin (${pinKey(to)}).`);
     usedPins.add(pinKey(to));
+    if (cornersJson[id] !== undefined) {
+      corners[id] = asList(cornersJson[id], `The corners of wire ${id}`).map((corner) =>
+        asPoint(corner, `A corner of wire ${id}`),
+      );
+    }
     return { id, from, to };
   });
-  return { circuit: { ...circuit, wires }, layout };
+  return { circuit: { ...circuit, wires }, layout, corners };
 }
 
 /** Reads a saved project, checking everything, since files can be hand-edited. */

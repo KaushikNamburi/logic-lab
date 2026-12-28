@@ -4,6 +4,7 @@ import { use, useState } from "react";
 import { inputPins, outputPins } from "../engine/circuit";
 import type { Component } from "../engine/types";
 import { projectStore, showMessage } from "../store/instance";
+import { pinOffset } from "../wiring/wirePath";
 import { GateSymbol } from "./GateSymbol";
 import { LiveValuesContext, signalClass, usePinValue } from "./liveValues";
 
@@ -22,12 +23,13 @@ function Pins({ component }: { component: Component }) {
           id={pin}
           type="target"
           position={Position.Left}
-          style={{ top: inputs.length === 1 ? 20 : 10 + i * 20 }}
+          style={{ top: pinOffset(component.kind, pin).y }}
+          className="nodrag"
           title={`${name} ${inputNames[i]}`}
         />
       ))}
       {outputPins(component.kind).map((pin) => (
-        <Handle key={pin} id={pin} type="source" position={Position.Right} style={{ top: 20 }} title={`${name} output`} />
+        <Handle key={pin} id={pin} type="source" position={Position.Right} style={{ top: pinOffset(component.kind, pin).y }} className="nodrag" title={`${name} output`} />
       ))}
     </>
   );

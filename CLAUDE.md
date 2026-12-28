@@ -27,6 +27,9 @@ Static site with no backend or accounts, deployed to GitHub Pages.
 - Logic engine is pure TypeScript, no UI imports
 - Circuit model is separate from canvas layout
 - Wires connect specific pins; signals are 0, 1 or X
+- Every wire runs from an output pin to an input pin. A branch is a second wire
+  from the same output that retraces the first one's corners, so junction dots
+  are worked out from the paths (src/wiring) and never stored
 - Detect and report feedback loops for now
 - Truth tables limited to 12 inputs, with a clear message
 - Minimizing limited to 5 inputs: at 6, Petrick's method sometimes took over 10

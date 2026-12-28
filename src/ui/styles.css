@@ -228,14 +228,71 @@ button:disabled {
   height: 10px;
   background: #fff;
   border: 2px solid var(--ink);
+  pointer-events: all;
+  cursor: crosshair;
+}
+
+/* A larger, invisible area makes the pins easier to click. */
+.react-flow .react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
 }
 
 .react-flow .react-flow__handle:hover {
   background: var(--accent);
 }
 
+/* Drawing a wire */
+.wiring .react-flow__pane,
+.wiring .react-flow__node,
+.wiring .react-flow__edge {
+  cursor: crosshair;
+}
+
+.wiring.to-inputs .react-flow__handle.target,
+.wiring.to-outputs .react-flow__handle.source {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 0.25);
+}
+
+.wire-overlay {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wire-preview {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.junction.signal-0 { fill: var(--low); }
+.junction.signal-1 { fill: var(--high); }
+.junction.signal-X { fill: var(--unknown); }
+.junction.preview { fill: var(--accent); }
+
+.wire-hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  padding: 6px 12px;
+  transform: translateX(-50%);
+  color: #fff;
+  background: var(--ink);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
 /* Wires differ in width and dashes too, not only in colour. */
-.react-flow .react-flow__edge .react-flow__edge-path { stroke-width: 2; }
+.react-flow .react-flow__edge .react-flow__edge-path { stroke-width: 2; stroke-linejoin: round; }
 .react-flow .signal-0 .react-flow__edge-path { stroke: var(--low); }
 .react-flow .signal-1 .react-flow__edge-path { stroke: var(--high); stroke-width: 3.5; }
 .react-flow .signal-X .react-flow__edge-path { stroke: var(--unknown); stroke-dasharray: 5 4; }

@@ -29,7 +29,11 @@ export function startAutosave(
   onProblem: (problem: string) => void,
 ): () => void {
   return store.subscribe((state, previous) => {
-    if (state.circuit === previous.circuit && state.layout === previous.layout) return;
+    const isUnchanged =
+      state.circuit === previous.circuit &&
+      state.layout === previous.layout &&
+      state.corners === previous.corners;
+    if (isUnchanged) return;
     try {
       storage.setItem(KEY, serializeProject(state));
     } catch {

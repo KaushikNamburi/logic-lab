@@ -2,18 +2,20 @@ import { createStore } from "zustand/vanilla";
 import {
   EMPTY_CIRCUIT,
   addComponent,
+  canConnect,
   connect,
   findComponent,
   labelProblem,
   nextLabel,
+  pinKey,
   removeItems,
   renameComponent,
 } from "../engine/circuit";
 import type { InputValues } from "../engine/evaluate";
-import type { ComponentKind, PinRef } from "../engine/types";
-import type { Project } from "../io/projectFile";
-
-type Position = { x: number; y: number };
+import type { Circuit, ComponentKind, PinRef } from "../engine/types";
+import type { Corners, Project } from "../io/projectFile";
+import { moveCorners } from "../wiring/moveCorners";
+import type { Point } from "../wiring/wirePath";
 
 const MAX_UNDO_STEPS = 200;
 
@@ -23,10 +25,14 @@ export type ProjectState = Project & {
   past: Project[];
   future: Project[];
 
-  add: (kind: ComponentKind, position: Position) => void;
-  connect: (from: PinRef, to: PinRef) => void;
+  add: (kind: ComponentKind, position: Point) => void;
+  /**
+   * Adds a wire, or gives an existing one new corners. `otherCorners` holds
+   * changes to other wires that belong to the same undo step.
+   */
+  connect: (from: PinRef, to: PinRef, corners?: readonly Point[], otherCorners?: Corners) => void;
   remove: (componentIds: string[], wireIds: string[]) => void;
-  move: (positions: Record<string, Position>) => void;
+  move: (positions: Record<string, Point>) => void;
   /** Returns what is wrong with the name, or null if it was changed. */
   rename: (id: string, label: string) => string | null;
   toggleInput: (id: string) => void;
@@ -36,11 +42,21 @@ export type ProjectState = Project & {
   redo: () => void;
 };
 
-export const EMPTY_PROJECT: Project = { circuit: EMPTY_CIRCUIT, layout: {} };
+export const EMPTY_PROJECT: Project = { circuit: EMPTY_CIRCUIT, layout: {}, corners: {} };
+
+/** Forgets the corners of wires that no longer exist. */
+function keepUsed(corners: Corners, circuit: Circuit): Corners {
+  const ids = new Set(circuit.wires.map((wire) => wire.id));
+  return Object.fromEntries(Object.entries(corners).filter(([id]) => ids.has(id)));
+}
 
 export function createProjectStore(initial: Project = EMPTY_PROJECT) {
   return createStore<ProjectState>()((set, get) => {
-    const current = (): Project => ({ circuit: get().circuit, layout: get().layout });
+    const current = (): Project => ({
+      circuit: get().circuit,
+      layout: get().layout,
+      corners: get().corners,
+    });
 
     /** Every undoable change goes through here, so history can't be missed. */
     const commit = (change: Partial<Project>) =>
@@ -65,29 +81,39 @@ export function createProjectStore(initial: Project = EMPTY_PROJECT) {
         });
       },
 
-      connect: (from, to) => {
-        const { circuit } = get();
-        const next = connect(circuit, { id: crypto.randomUUID(), from, to });
-        if (next !== circuit) commit({ circuit: next });
+      connect: (from, to, newCorners = [], otherCorners = {}) => {
+        if (!canConnect(get().circuit, from, to)) return;
+        const circuit = connect(get().circuit, { id: crypto.randomUUID(), from, to });
+        const wire = circuit.wires.find((other) => pinKey(other.to) === pinKey(to));
+        if (!wire) return;
+        // Drawing a wire that already exists only changes its corners.
+        const isSame = JSON.stringify(get().corners[wire.id] ?? []) === JSON.stringify(newCorners);
+        if (circuit === get().circuit && isSame) return;
+        const corners = { ...get().corners, ...otherCorners, [wire.id]: newCorners };
+        commit({ circuit, corners: keepUsed(corners, circuit) });
       },
 
       remove: (componentIds, wireIds) => {
         if (componentIds.length + wireIds.length === 0) return;
-        const { circuit, layout } = get();
+        const { layout, corners } = get();
         const gone = new Set(componentIds);
+        const circuit = removeItems(get().circuit, gone, new Set(wireIds));
         commit({
-          circuit: removeItems(circuit, gone, new Set(wireIds)),
+          circuit,
+          corners: keepUsed(corners, circuit),
           layout: Object.fromEntries(Object.entries(layout).filter(([id]) => !gone.has(id))),
         });
       },
 
       move: (positions) => {
-        const { layout } = get();
+        const { circuit, layout, corners } = get();
         const moved = Object.entries(positions).filter(([id, { x, y }]) => {
           const old = layout[id];
           return old && (old.x !== x || old.y !== y);
         });
-        if (moved.length > 0) commit({ layout: { ...layout, ...Object.fromEntries(moved) } });
+        if (moved.length === 0) return;
+        const newLayout = { ...layout, ...Object.fromEntries(moved) };
+        commit({ layout: newLayout, corners: moveCorners(circuit, corners, layout, newLayout) });
       },
 
       rename: (id, label) => {

@@ -8,6 +8,9 @@ portfolio piece, and its author should understand how all of it works.
 ## Milestone 1: combinational analysis
 - Palette: INPUT, OUTPUT, AND, OR, NOT, NAND, NOR, XOR, XNOR
 - Wire, move, delete, undo/redo
+- Wires are drawn by clicking: a pin to start, empty canvas for each corner, and
+  a pin or another wire to finish. Ending on a wire makes a junction (a dot);
+  crossing one doesn't
 - Autosave in the browser, plus export/import as JSON
 - Toggle inputs and see wire values update live
 - Per output: truth table, K-map (2-4 variables) with groupings, minimal SOP

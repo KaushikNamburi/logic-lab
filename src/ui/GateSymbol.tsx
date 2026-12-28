@@ -1,4 +1,5 @@
 import type { GateKind } from "../engine/types";
+import { GATE_HEIGHT, GATE_WIDTH } from "../wiring/wirePath";
 
 type Shape = { body: string; tip: number; bubble: boolean; extra?: string };
 
@@ -15,9 +16,6 @@ const SHAPES: Record<GateKind, Shape> = {
   XNOR: { body: OR_BODY, tip: 54, bubble: true, extra: EXTRA_CURVE },
   NOT: { body: "M16 5L46 20L16 35Z", tip: 46, bubble: true },
 };
-
-export const GATE_WIDTH = 70;
-export const GATE_HEIGHT = 40;
 
 /** The standard symbol for a gate, with short lines out to its pins. */
 export function GateSymbol({ kind }: { kind: GateKind }) {

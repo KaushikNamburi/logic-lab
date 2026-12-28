@@ -1,18 +1,13 @@
 import type { ComponentKind } from "../engine/types";
 import { projectStore } from "../store/instance";
-import { GATE_HEIGHT, GATE_WIDTH } from "./GateSymbol";
-
-const TERMINAL_WIDTH = 110; // matches .node-terminal in styles.css
-
-const GRID = 10;
-const snap = (value: number) => Math.round(value / GRID) * GRID;
+import { GATE_HEIGHT, GRID, TERMINAL_WIDTH, componentWidth, snapPoint } from "../wiring/wirePath";
 
 /** Adds a component centred on a point, moving down if one is already there. */
 export function placeAt(kind: ComponentKind, center: { x: number; y: number }): void {
   const { add, layout } = projectStore.getState();
-  const width = kind === "INPUT" || kind === "OUTPUT" ? TERMINAL_WIDTH : GATE_WIDTH;
-  const x = snap(center.x - width / 2);
-  let y = snap(center.y - GATE_HEIGHT / 2);
+  const corner = { x: center.x - componentWidth(kind) / 2, y: center.y - GATE_HEIGHT / 2 };
+  const { x, y: firstY } = snapPoint(corner);
+  let y = firstY;
   const isTaken = () =>
     Object.values(layout).some(
       (other) => Math.abs(other.x - x) < TERMINAL_WIDTH && Math.abs(other.y - y) < GATE_HEIGHT + GRID,

@@ -13,8 +13,8 @@ function storeWithInverter() {
 }
 
 const project = (store: ReturnType<typeof createProjectStore>) => {
-  const { circuit, layout } = store.getState();
-  return { circuit, layout };
+  const { circuit, layout, corners } = store.getState();
+  return { circuit, layout, corners };
 };
 
 describe("undo and redo", () => {
@@ -106,5 +106,48 @@ describe("autosave", () => {
     startAutosave(store, { getItem: () => null, setItem: () => { throw new Error("full"); } }, onProblem);
     store.getState().undo();
     expect(onProblem).toHaveBeenCalledOnce();
+  });
+});
+
+describe("wire corners", () => {
+  const corners = [{ x: 60, y: 20 }, { x: 60, y: 50 }];
+  function storeWithCorners() {
+    const made = storeWithInverter();
+    const from = { componentId: made.input, pin: "out" };
+    const to = { componentId: made.gate, pin: "in0" };
+    made.store.getState().connect(from, to, corners);
+    return { ...made, from, to, wireId: made.store.getState().circuit.wires[0]?.id ?? "" };
+  }
+
+  test("drawing the same wire again only changes its corners, and undoes", () => {
+    const { store, wireId } = storeWithCorners();
+    expect(store.getState().circuit.wires).toHaveLength(1);
+    expect(store.getState().corners).toEqual({ [wireId]: corners });
+    store.getState().undo();
+    expect(store.getState().corners[wireId]).toEqual([]);
+  });
+
+  test("corners go when their wire goes, and come back with undo", () => {
+    const { store, wireId } = storeWithCorners();
+    store.getState().remove([], [wireId]);
+    expect(store.getState().corners).toEqual({});
+    store.getState().undo();
+    expect(store.getState().corners).toEqual({ [wireId]: corners });
+  });
+
+  test("replacing a wire forgets the old one's corners", () => {
+    const { store, wireId, to } = storeWithCorners();
+    store.getState().add("INPUT", { x: 0, y: 200 });
+    const second = store.getState().circuit.components[2]?.id ?? "";
+    store.getState().connect({ componentId: second, pin: "out" }, to);
+    expect(store.getState().corners[wireId]).toBeUndefined();
+  });
+
+  test("corners move only when both ends move together", () => {
+    const { store, input, gate, wireId } = storeWithCorners();
+    store.getState().move({ [input]: { x: 0, y: 10 } });
+    expect(store.getState().corners[wireId]).toEqual(corners);
+    store.getState().move({ [input]: { x: 10, y: 10 }, [gate]: { x: 110, y: 0 } });
+    expect(store.getState().corners[wireId]).toEqual([{ x: 70, y: 20 }, { x: 70, y: 50 }]);
   });
 });

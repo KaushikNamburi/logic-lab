@@ -22,6 +22,10 @@ in your own words once it makes sense, and delete the draft.
   essential ones miss. It grows very fast, which is why we stop at 5 inputs.
 - **POS from SOP**: solve for the 0s to get F', then use De Morgan's law to flip
   it into a POS for F. ([expression.ts](src/engine/expression.ts))
+- **Junctions**: a dot means wires are joined and carry the same signal. Wires
+  that cross without a dot are separate. One output can feed many inputs, but
+  two outputs must never drive the same wire.
+  ([wirePath.ts](src/wiring/wirePath.ts))
 - **Gray code**: 00, 01, 11, 10 changes one bit at a time, so neighbours on a
   K-map can always combine. ([kmap.ts](src/engine/kmap.ts))
 
@@ -55,6 +59,9 @@ in your own words once it makes sense, and delete the draft.
   [projectStore.ts](src/store/projectStore.ts).
 - **`useMemo`**: redoes slow work only when its inputs change, like
   `functools.lru_cache` with room for one answer.
+- **Custom hook**: a function whose name starts with `use`, which keeps state for
+  a component. [useWireTool.ts](src/ui/useWireTool.ts) remembers the wire you
+  are drawing.
 - **Context**: hands a value to everything below without passing it through each
   layer. [App.tsx](src/ui/App.tsx) shares live pin values this way.
 
