@@ -7,7 +7,7 @@ export function App() {
         <h1>Logic Lab</h1>
       </header>
       <main className="canvas">
-        <ReactFlow nodes={[]} edges={[]}>
+        <ReactFlow nodes={[]} edges={[]} colorMode="light">
           <Background />
           <Controls />
         </ReactFlow>
