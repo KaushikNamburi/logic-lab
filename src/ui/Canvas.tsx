@@ -1,8 +1,7 @@
-import { Background, Controls, ReactFlow, ViewportPortal, useReactFlow } from "@xyflow/react";
+import { Background, Controls, ReactFlow, ViewportPortal } from "@xyflow/react";
 import type { OnEdgesChange, OnNodesChange } from "@xyflow/react";
 import { use, useEffect, useMemo, useState } from "react";
-import type { DragEvent } from "react";
-import { COMPONENT_KINDS, findComponent, pinKey } from "../engine/circuit";
+import { findComponent, pinKey } from "../engine/circuit";
 import type { Circuit, PinRef } from "../engine/types";
 import type { Layout } from "../io/projectFile";
 import { projectStore, useProject } from "../store/instance";
@@ -12,8 +11,6 @@ import type { Point } from "../wiring/wirePath";
 import { LiveValuesContext, signalClass } from "./liveValues";
 import { nodeTypes } from "./nodes";
 import type { CircuitNode } from "./nodes";
-import { DRAG_TYPE } from "./Palette";
-import { placeAt } from "./placement";
 import { WireOverlay, edgeTypes } from "./WireEdge";
 import type { WireEdgeType } from "./WireEdge";
 import { useWireTool } from "./useWireTool";
@@ -35,7 +32,6 @@ export function Canvas() {
   const layout = useProject((state) => state.layout);
   const corners = useProject((state) => state.corners);
   const { pins } = use(LiveValuesContext);
-  const { screenToFlowPosition } = useReactFlow();
 
   // React Flow needs its own copy of the nodes, to hold things the project
   // doesn't care about: selection, measured sizes, and positions mid-drag.
@@ -123,21 +119,10 @@ export function Canvas() {
     });
   };
 
-  function onDrop(event: DragEvent) {
-    const kind = COMPONENT_KINDS.find((known) => known === event.dataTransfer.getData(DRAG_TYPE));
-    if (!kind) return;
-    event.preventDefault();
-    placeAt(kind, screenToFlowPosition({ x: event.clientX, y: event.clientY }));
-  }
-
   return (
     <main
       className={!drawing ? "canvas" : `canvas wiring ${drawing.isOutput ? "to-inputs" : "to-outputs"}`}
       {...wireTool.handlers}
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes(DRAG_TYPE)) event.preventDefault();
-      }}
-      onDrop={onDrop}
     >
       <ReactFlow
         nodes={nodes}
@@ -180,7 +165,7 @@ export function Canvas() {
       )}
       {circuit.components.length === 0 && (
         <p className="empty-hint">
-          Click a part to add it, or drag it here. Then click a pin to start a wire.
+          Drag a part here to add it. Then click a pin to start a wire.
         </p>
       )}
     </main>

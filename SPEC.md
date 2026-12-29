@@ -7,6 +7,8 @@ portfolio piece, and its author should understand how all of it works.
 
 ## Milestone 1: combinational analysis
 - Palette: INPUT, OUTPUT, AND, OR, NOT, NAND, NOR, XOR, XNOR
+- Parts are added by dragging them from the palette onto the canvas. Clicking one
+  does nothing, but Enter and Space still add it for keyboard users
 - Wire, move, delete, undo/redo
 - Wires are drawn by clicking: a pin to start, empty canvas for each corner, and
   a pin or another wire to finish. Ending on a wire makes a junction (a dot);

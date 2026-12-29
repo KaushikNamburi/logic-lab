@@ -125,6 +125,19 @@ button:disabled {
   padding: 6px 10px;
   font-size: 12px;
   cursor: grab;
+  user-select: none;
+  /* On touch, swiping along the palette scrolls it; swiping off it drags. */
+  touch-action: pan-y;
+}
+
+.palette-item:active { cursor: grabbing; }
+
+.palette-ghost {
+  position: fixed;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .palette-terminal {
@@ -521,6 +534,8 @@ table {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
+
+  .palette-item { touch-action: pan-x; }
 
   .analysis {
     width: auto;

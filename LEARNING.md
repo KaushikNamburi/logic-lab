@@ -62,6 +62,10 @@ in your own words once it makes sense, and delete the draft.
 - **Custom hook**: a function whose name starts with `use`, which keeps state for
   a component. [useWireTool.ts](src/ui/useWireTool.ts) remembers the wire you
   are drawing.
+- **Pointer events**: one set of events for mouse, pen and touch. Dragging a part
+  is `onPointerDown`, then `onPointerMove`, then `onPointerUp`. *Capturing* the
+  pointer keeps the events coming after it leaves the button.
+  ([Palette.tsx](src/ui/Palette.tsx))
 - **Context**: hands a value to everything below without passing it through each
   layer. [App.tsx](src/ui/App.tsx) shares live pin values this way.
 
